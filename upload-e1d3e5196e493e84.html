@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book Near Me: a concept for one-tap local booking in India</title>
+<meta name="description" content="Clickable concept by Chirag Kode: search 'book a salon near me', pick a slot, pay a UPI deposit, and see the booking land on the owner's free calendar. Not a Google product.">
+<style>
+:root{
+  --ink:#16202b; --ink2:#4a5765; --ink3:#7b8794; --line:#e3e8ee; --bg:#f4f6f8; --card:#fff;
+  --brand:#0f766e; --brand2:#115e59; --brandSoft:#e6f4f2; --warm:#b45309; --warmSoft:#fef3e2;
+  --ok:#15803d; --okSoft:#e8f6ec; --violet:#5b4bc4; --violetSoft:#efedfb;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",Arial,sans-serif}
+button{font:inherit;cursor:pointer}
+.ribbon{background:#1f2933;color:#fff;font-size:13px;text-align:center;padding:8px 12px;line-height:1.4}
+.ribbon b{color:#fcd34d}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 16px 40px;display:grid;grid-template-columns:1fr 390px;gap:36px;align-items:start}
+.side h1{font-size:28px;line-height:1.2;margin:4px 0 10px}
+.side .lede{color:var(--ink2);font-size:16px;line-height:1.55;margin:0 0 18px}
+.kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);font-weight:700}
+.steps{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:8px}
+.steps li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;transition:.15s}
+.steps li:hover{border-color:var(--brand)}
+.steps li.on{border-color:var(--brand);box-shadow:0 0 0 3px var(--brandSoft)}
+.steps .n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--brandSoft);color:var(--brand2);font-weight:700;display:grid;place-items:center;font-size:13px}
+.steps li.on .n{background:var(--brand);color:#fff}
+.steps .tt{font-weight:600;font-size:14.5px}
+.steps .dd{color:var(--ink2);font-size:13.5px;line-height:1.45;margin-top:2px}
+.why{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.55;color:var(--ink2)}
+.why h3{margin:0 0 6px;font-size:15px;color:var(--ink)}
+.why ul{margin:6px 0 0;padding-left:18px}
+.disc{font-size:12.5px;color:var(--ink3);line-height:1.5;margin-top:14px}
+.langbar{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+.langbar button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;color:var(--ink2)}
+.langbar button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.phone{width:390px;height:780px;background:#0b1117;border-radius:44px;padding:12px;box-shadow:0 20px 50px rgba(15,23,42,.25);position:sticky;top:16px}
+.screen{width:100%;height:100%;background:var(--bg);border-radius:34px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.status{height:34px;flex:0 0 34px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:12.5px;font-weight:600;background:#fff}
+.view{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.tabs{display:flex;background:#fff;border-top:1px solid var(--line);flex:0 0 54px}
+.tabs button{flex:1;border:0;background:none;font-size:12px;color:var(--ink3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tabs button.on{color:var(--brand);font-weight:700}
+.tabs .ic{font-size:17px}
+/* search */
+.top{background:#fff;padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+.sbox{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:999px;padding:9px 14px;background:#fff}
+.sbox:focus-within{border-color:var(--brand)}
+.sbox input{border:0;outline:0;flex:1;font-size:15px;background:none;color:var(--ink)}
+.sbox .go{border:0;background:var(--brand);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:13px;color:var(--ink2)}
+.chip.on{background:var(--brandSoft);border-color:var(--brand);color:var(--brand2);font-weight:600}
+.home{padding:28px 18px}
+.home .hello{font-size:22px;font-weight:700;margin:6px 0 4px}
+.home .sub{color:var(--ink2);font-size:14px;margin-bottom:20px;line-height:1.45}
+.tile{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;width:100%;text-align:left}
+.tile .em{font-size:24px;width:40px;height:40px;border-radius:12px;background:var(--brandSoft);display:grid;place-items:center}
+.tile .t1{font-weight:600;font-size:14.5px}
+.tile .t2{font-size:12.5px;color:var(--ink3)}
+.map{height:120px;margin:10px 14px 4px;border-radius:14px;position:relative;overflow:hidden;
+  background:
+   linear-gradient(90deg,transparent 48%,#fff 48%,#fff 52%,transparent 52%),
+   linear-gradient(0deg,transparent 45%,#fff 45%,#fff 50%,transparent 50%),
+   linear-gradient(30deg,transparent 60%,#fff 60%,#fff 63%,transparent 63%),
+   #dfe9e4;}
+.pin{position:absolute;width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--brand);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.pin span{display:block;transform:rotate(45deg);color:#fff;font-size:11px;font-weight:700;text-align:center;line-height:20px}
+.me{position:absolute;left:47%;top:44%;width:14px;height:14px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 6px rgba(37,99,235,.2)}
+.rhead{padding:8px 16px 4px;font-size:12.5px;color:var(--ink3)}
+.res{background:#fff;margin:8px 12px;border:1px solid var(--line);border-radius:16px;padding:13px}
+.res .row{display:flex;justify-content:space-between;gap:10px}
+.res .nm{font-weight:700;font-size:15.5px}
+.res .meta{font-size:12.5px;color:var(--ink2);margin-top:3px;line-height:1.45}
+.star{color:#b7791f;font-weight:700}
+.open{color:var(--ok);font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;border-radius:6px;padding:3px 7px;margin-top:7px}
+.b-free{background:var(--violetSoft);color:var(--violet)}
+.b-cash{background:var(--warmSoft);color:var(--warm)}
+.res .note{font-size:12px;color:var(--ink2);background:var(--bg);border-radius:8px;padding:7px 9px;margin-top:8px;line-height:1.45}
+.acts{display:flex;gap:8px;margin-top:10px}
+.btn{border:0;border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px}
+.btn-p{background:var(--brand);color:#fff}
+.btn-p:hover{background:var(--brand2)}
+.btn-g{background:#fff;color:var(--ink2);border:1px solid var(--line)}
+.btn-w{width:100%;padding:13px;font-size:15px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.thumb{width:62px;height:62px;border-radius:12px;flex:0 0 62px;display:grid;place-items:center;font-size:28px}
+/* detail */
+.bar{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.bar .bk{border:0;background:var(--bg);width:32px;height:32px;border-radius:50%;font-size:16px}
+.bar .tt{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec{padding:12px 16px 4px}
+.sec h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3)}
+.svc{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;width:100%;text-align:left}
+.svc.on{border-color:var(--brand);background:var(--brandSoft)}
+.svc .s1{font-weight:600;font-size:14.5px}
+.svc .s2{font-size:12px;color:var(--ink3)}
+.svc .pr{font-weight:700}
+.days{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.day{flex:0 0 56px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:7px 0;text-align:center}
+.day .d1{font-size:11px;color:var(--ink3)}
+.day .d2{font-size:17px;font-weight:700}
+.day.on{border-color:var(--brand);background:var(--brand);color:#fff}
+.day.on .d1{color:#d1fae5}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.slot{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 0;font-size:13.5px;font-weight:600}
+.slot.on{border-color:var(--brand);background:var(--brand);color:#fff}
+.slot:disabled{background:var(--bg);color:#b6bec7;text-decoration:line-through;cursor:not-allowed}
+.foot{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px}
+.foot .sum{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);margin-bottom:8px}
+/* pay */
+.paycard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin:12px 14px}
+.kv{display:flex;justify-content:space-between;font-size:14px;padding:4px 0}
+.kv.tot{font-weight:800;font-size:16px;border-top:1px dashed var(--line);margin-top:6px;padding-top:9px}
+.opt{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;margin:8px 14px;width:calc(100% - 28px);text-align:left}
+.opt.on{border-color:var(--brand);box-shadow:0 0 0 3px var(--brandSoft)}
+.radio{width:18px;height:18px;border-radius:50%;border:2px solid #aab4be;margin-top:2px;flex:0 0 18px}
+.opt.on .radio{border:5px solid var(--brand)}
+.upi{font-weight:700;font-size:14.5px}
+.upi small{font-weight:500;color:var(--ink3)}
+.offer{margin-top:6px;font-size:12.5px;color:var(--warm);font-weight:600}
+.sim{font-size:11.5px;color:var(--ink3);text-align:center;margin:8px 16px 14px;line-height:1.45}
+.overlay{position:absolute;inset:0;background:rgba(11,17,23,.55);display:none;align-items:flex-end;z-index:9}
+.overlay.on{display:flex}
+.sheet{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:22px 20px 28px;text-align:center}
+.spin{width:44px;height:44px;border:4px solid var(--brandSoft);border-top-color:var(--brand);border-radius:50%;margin:6px auto 14px;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* done */
+.done{padding:26px 18px 10px;text-align:center}
+.tick{width:72px;height:72px;border-radius:50%;background:var(--ok);color:#fff;font-size:38px;display:grid;place-items:center;margin:0 auto 12px;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.done h2{margin:0 0 4px;font-size:21px}
+.done .ref{font-size:12.5px;color:var(--ink3)}
+.cb{background:var(--warmSoft);color:var(--warm);border-radius:12px;padding:10px 12px;margin:12px 14px;font-size:13.5px;font-weight:600;text-align:center}
+.list{background:#fff;border:1px solid var(--line);border-radius:14px;margin:10px 14px;overflow:hidden}
+.list .it{display:flex;gap:10px;padding:11px 13px;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.4}
+.list .it:last-child{border-bottom:0}
+.list .it .ico{width:22px;text-align:center}
+/* chat */
+.chat{background:#efeae2;margin:10px 14px;border-radius:14px;padding:10px;font-size:13.5px}
+.msg{max-width:82%;padding:8px 10px;border-radius:12px;margin:5px 0;line-height:1.4}
+.msg.u{background:#fff;margin-right:auto;border-top-left-radius:3px}
+.msg.a{background:#d9fdd3;margin-left:auto;border-top-right-radius:3px}
+.msg .who{font-size:10.5px;color:var(--ink3);margin-bottom:2px;font-weight:600}
+/* owner */
+.ohead{background:var(--ink);color:#fff;padding:16px 16px 18px}
+.ohead .o1{font-size:12px;opacity:.75}
+.ohead .o2{font-size:18px;font-weight:700;margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:-10px 12px 6px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
+.kpi .k1{font-size:20px;font-weight:800}
+.kpi .k2{font-size:11px;color:var(--ink3);line-height:1.3;margin-top:2px}
+.proof{background:var(--violetSoft);border:1px solid #d8d3f6;color:#3b2f99;border-radius:14px;margin:10px 12px;padding:12px 13px;font-size:14px;line-height:1.45}
+.proof b{font-size:15px}
+.cal{background:#fff;border:1px solid var(--line);border-radius:14px;margin:10px 12px;overflow:hidden}
+.cal .ch{display:flex;justify-content:space-between;padding:10px 13px;font-weight:700;font-size:14px;border-bottom:1px solid var(--line)}
+.cal .ch span{font-weight:500;color:var(--ink3);font-size:12.5px}
+.bk{display:flex;gap:10px;padding:9px 13px;border-bottom:1px solid var(--line);font-size:13px;align-items:center}
+.bk:last-child{border-bottom:0}
+.bk .tm{width:58px;font-weight:700;color:var(--ink2)}
+.bk .who2{flex:1}
+.bk .src{font-size:10.5px;font-weight:700;border-radius:5px;padding:2px 6px}
+.s-search{background:var(--brandSoft);color:var(--brand2)}
+.s-ad{background:var(--violetSoft);color:var(--violet)}
+.s-walk{background:var(--bg);color:var(--ink3)}
+.bk.new{background:#fffbea;animation:flash 1.6s ease-out 2}
+@keyframes flash{0%{background:#fde68a}100%{background:#fffbea}}
+.newtag{background:#f59e0b;color:#fff;font-size:10px;font-weight:800;border-radius:4px;padding:1px 5px;margin-left:4px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:70px;padding:8px 13px 0}
+.bars div{flex:1;background:var(--violet);border-radius:4px 4px 0 0;opacity:.85}
+.blab{display:flex;gap:6px;padding:4px 13px 10px;font-size:10px;color:var(--ink3)}
+.blab span{flex:1;text-align:center}
+.toast{position:absolute;left:12px;right:12px;top:44px;background:var(--ink);color:#fff;border-radius:14px;padding:11px 13px;font-size:13px;z-index:8;box-shadow:0 8px 20px rgba(0,0,0,.25);transform:translateY(-400%);opacity:0;transition:.35s}
+.toast.on{transform:none;opacity:1}
+.toast b{color:#fcd34d}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;gap:18px;padding:14px 10px 30px}
+  .phonecol{order:-1;display:flex;flex-direction:column;align-items:center}
+  .phone{position:relative;top:0}
+}
+@media (max-width:430px){
+  .phone{width:100%;height:calc(100vh - 110px);min-height:640px;border-radius:0;padding:0;box-shadow:none;background:none}
+  .screen{border-radius:16px;border:1px solid var(--line)}
+  .wrap{padding:8px 6px 30px}
+}
+</style>
+</head>
+<body>
+<div class="ribbon"><b>Concept prototype by Chirag Kode.</b> Not a Google product and not affiliated with or endorsed by Google. All businesses are made up and no real payment is taken.</div>
+
+<div class="wrap">
+  <div class="side">
+    <div class="kicker">A concept for local booking in India</div>
+    <h1>Search "book a salon near me", tap Book, pay by UPI. Done.</h1>
+    <p class="lede">Most salons, clinics, garages and small restaurants in India have no booking software, so customers who find them in search leave to call or WhatsApp. This prototype shows a free booking calendar for those owners, built into local search, with a UPI deposit and a cashback offer for the customer. Every booking then shows up for the owner, who can see exactly what their ads brought in.</p>
+    <ul class="steps" id="steps"></ul>
+    <div class="why">
+      <h3>Why it matters</h3>
+      <ul>
+        <li>The customer never leaves search to finish the booking.</li>
+        <li>An owner with no software gets a free calendar, and the chat agent answers in Hindi or Marathi.</li>
+        <li>A small deposit by UPI cuts no-shows, and cashback gives people a reason to pay in the app.</li>
+        <li>Each booking is counted on the owner's side, so an ad can be shown to have brought real customers.</li>
+      </ul>
+      <p style="margin:10px 0 0">Salons are the pilot. The same calendar works for clinics, garages, restaurants, tutors and gyms. The idea comes from running SalonPing, a booking tool used by 17+ salons in Mumbai.</p>
+    </div>
+    <p class="disc">Try it: type any of "salon", "clinic", "dentist", "garage", "car service", "restaurant" or "table" in the search box, or use the steps above to jump around. Use the language buttons above the phone to switch the screens to हिंदी or मराठी. Prices, offers and figures on the screens are sample values for the demo.</p>
+  </div>
+
+  <div class="phonecol">
+    <div class="langbar" id="langbar">
+      <button data-l="en" class="on">English</button>
+      <button data-l="hi">हिंदी</button>
+      <button data-l="mr">मराठी</button>
+    </div>
+    <div class="phone">
+      <div class="screen" id="screen">
+        <div class="status"><span>9:41</span><span>Mumbai &nbsp;5G ▮▮▮</span></div>
+        <div class="toast" id="toast"></div>
+        <div class="view" id="view"></div>
+        <div class="tabs" id="tabs">
+          <button data-v="cust" class="on"><span class="ic">🔍</span><span data-t="tab_cust"></span></button>
+          <button data-v="owner"><span class="ic">🏪</span><span data-t="tab_owner"></span></button>
+        </div>
+        <div class="overlay" id="overlay"><div class="sheet"><div class="spin"></div><div style="font-weight:700" data-t="processing"></div><div class="sim" data-t="simnote"></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const T = {
+  en:{tab_cust:"Customer",tab_owner:"Business owner",hello:"Find and book nearby",sub:"Search for any service near you. If the place takes bookings, you can book and pay right here.",
+    ph:"Search",go:"Search",near:"Near you · Andheri West, Mumbai",open:"Open now",book:"Book",call:"Call",
+    freeBadge:"Free booking calendar",cashBadge:"₹50 cashback with Google Pay UPI",
+    noSoft:"This place had no booking software. The free calendar now lets it take bookings straight from search.",
+    results:"results for",chooseSvc:"Choose a service",chooseTime:"Pick a slot",cont:"Continue",
+    payTitle:"Pay a small deposit",depNote:"The deposit is adjusted in your final bill. Free cancellation up to 2 hours before.",
+    service:"Service",when:"When",fullPrice:"Full price at the venue",deposit:"Deposit now",cashback:"Cashback",youPay:"You pay now",
+    payWith:"Pay with",gpay:"Google Pay",gpaySub:"UPI",other:"Any other UPI app",otherSub:"PhonePe, Paytm, BHIM and others",
+    offer:"₹50 cashback on this booking",noOffer:"No cashback offer",pay:"Pay",
+    processing:"Processing payment…",simnote:"Simulated screen. No money moves in this prototype.",
+    confirmed:"Booking confirmed",cbDone:"₹50 cashback is on its way to your Google Pay account",
+    rem1:"Reminder on chat 2 hours before, in your language",rem2:"Added to your calendar",rem3:"Reschedule or cancel from the same chat",
+    chatTitle:"Chat with the business",seeOwner:"See what the owner sees",again:"Book something else",
+    oHello:"Good evening",today:"Today's bookings",thisMonth:"bookings this month",fromSearch:"from search",fromAds:"from your ads",
+    proof:"Your ads brought you 14 bookings last month.",proof2:"You spent ₹1,000 and those bookings were worth about ₹9,800 at your prices.",
+    agent:"The chat agent answered for you",newT:"NEW",walk:"walk-in",srcS:"search",srcA:"ad",
+    boost:"Get more bookings with an ad",weeks:"Bookings from ads, last 6 weeks",toast:"New booking from search",calFree:"Free calendar"},
+  hi:{tab_cust:"ग्राहक",tab_owner:"दुकान मालिक",hello:"पास में खोजें और बुक करें",sub:"अपने पास की कोई भी सेवा खोजें। अगर वहाँ बुकिंग होती है, तो यहीं बुक करें और भुगतान करें।",
+    ph:"खोजें",go:"खोजें",near:"आपके पास · अंधेरी वेस्ट, मुंबई",open:"अभी खुला है",book:"बुक करें",call:"कॉल करें",
+    freeBadge:"मुफ़्त बुकिंग कैलेंडर",cashBadge:"Google Pay UPI से ₹50 कैशबैक",
+    noSoft:"इस जगह के पास कोई बुकिंग सॉफ़्टवेयर नहीं था। अब मुफ़्त कैलेंडर से सीधे सर्च से बुकिंग होती है।",
+    results:"के नतीजे",chooseSvc:"सेवा चुनें",chooseTime:"समय चुनें",cont:"आगे बढ़ें",
+    payTitle:"थोड़ा एडवांस भरें",depNote:"यह राशि आपके आख़िरी बिल में जुड़ जाएगी। 2 घंटे पहले तक मुफ़्त रद्द करें।",
+    service:"सेवा",when:"कब",fullPrice:"दुकान पर पूरी कीमत",deposit:"अभी एडवांस",cashback:"कैशबैक",youPay:"अभी आप भरेंगे",
+    payWith:"किससे भुगतान करें",gpay:"Google Pay",gpaySub:"UPI",other:"कोई और UPI ऐप",otherSub:"PhonePe, Paytm, BHIM आदि",
+    offer:"इस बुकिंग पर ₹50 कैशबैक",noOffer:"कोई कैशबैक ऑफ़र नहीं",pay:"भुगतान करें",
+    processing:"भुगतान हो रहा है…",simnote:"यह नकली स्क्रीन है। इस प्रोटोटाइप में कोई पैसा नहीं कटता।",
+    confirmed:"बुकिंग पक्की हो गई",cbDone:"₹50 कैशबैक आपके Google Pay खाते में आ रहा है",
+    rem1:"2 घंटे पहले आपकी भाषा में चैट पर याद दिलाया जाएगा",rem2:"आपके कैलेंडर में जोड़ दिया गया",rem3:"उसी चैट से समय बदलें या रद्द करें",
+    chatTitle:"दुकान से चैट करें",seeOwner:"देखें मालिक को क्या दिखता है",again:"कुछ और बुक करें",
+    oHello:"नमस्ते",today:"आज की बुकिंग",thisMonth:"इस महीने की बुकिंग",fromSearch:"सर्च से",fromAds:"विज्ञापन से",
+    proof:"पिछले महीने आपके विज्ञापनों से 14 बुकिंग आईं।",proof2:"आपने ₹1,000 खर्च किए और इन बुकिंग की कीमत आपके रेट पर लगभग ₹9,800 थी।",
+    agent:"चैट एजेंट ने आपकी ओर से जवाब दिया",newT:"नई",walk:"सीधे आए",srcS:"सर्च",srcA:"विज्ञापन",
+    boost:"विज्ञापन से और बुकिंग पाएं",weeks:"विज्ञापन से बुकिंग, पिछले 6 हफ़्ते",toast:"सर्च से नई बुकिंग",calFree:"मुफ़्त कैलेंडर"},
+  mr:{tab_cust:"ग्राहक",tab_owner:"दुकान मालक",hello:"जवळपास शोधा आणि बुक करा",sub:"तुमच्या जवळची कोणतीही सेवा शोधा. तिथे बुकिंग होत असेल तर इथेच बुक करा आणि पैसे भरा.",
+    ph:"शोधा",go:"शोधा",near:"तुमच्या जवळ · अंधेरी वेस्ट, मुंबई",open:"आता उघडे",book:"बुक करा",call:"कॉल करा",
+    freeBadge:"मोफत बुकिंग कॅलेंडर",cashBadge:"Google Pay UPI ने ₹50 कॅशबॅक",
+    noSoft:"या ठिकाणी कोणतेही बुकिंग सॉफ्टवेअर नव्हते. आता मोफत कॅलेंडरमुळे थेट शोधातूनच बुकिंग होते.",
+    results:"चे निकाल",chooseSvc:"सेवा निवडा",chooseTime:"वेळ निवडा",cont:"पुढे चला",
+    payTitle:"थोडी आगाऊ रक्कम भरा",depNote:"ही रक्कम तुमच्या अंतिम बिलात वजा होईल. 2 तास आधीपर्यंत मोफत रद्द करा.",
+    service:"सेवा",when:"कधी",fullPrice:"दुकानात पूर्ण किंमत",deposit:"आता आगाऊ",cashback:"कॅशबॅक",youPay:"आता तुम्ही भराल",
+    payWith:"कशाने पैसे भरायचे",gpay:"Google Pay",gpaySub:"UPI",other:"इतर कोणतेही UPI ॲप",otherSub:"PhonePe, Paytm, BHIM वगैरे",
+    offer:"या बुकिंगवर ₹50 कॅशबॅक",noOffer:"कॅशबॅक ऑफर नाही",pay:"पैसे भरा",
+    processing:"पैसे भरले जात आहेत…",simnote:"ही नमुना स्क्रीन आहे. या प्रोटोटाइपमध्ये कोणतेही पैसे कापले जात नाहीत.",
+    confirmed:"बुकिंग निश्चित झाली",cbDone:"₹50 कॅशबॅक तुमच्या Google Pay खात्यात येत आहे",
+    rem1:"2 तास आधी तुमच्या भाषेत चॅटवर आठवण येईल",rem2:"तुमच्या कॅलेंडरमध्ये जोडले",rem3:"त्याच चॅटमधून वेळ बदला किंवा रद्द करा",
+    chatTitle:"दुकानाशी चॅट करा",seeOwner:"मालकाला काय दिसते ते पाहा",again:"दुसरे काही बुक करा",
+    oHello:"नमस्कार",today:"आजच्या बुकिंग",thisMonth:"या महिन्यातील बुकिंग",fromSearch:"शोधातून",fromAds:"जाहिरातीतून",
+    proof:"गेल्या महिन्यात तुमच्या जाहिरातींमुळे 14 बुकिंग आल्या.",proof2:"तुम्ही ₹1,000 खर्च केले आणि या बुकिंगची किंमत तुमच्या दराने सुमारे ₹9,800 होती.",
+    agent:"चॅट एजंटने तुमच्या वतीने उत्तर दिले",newT:"नवीन",walk:"थेट आले",srcS:"शोध",srcA:"जाहिरात",
+    boost:"जाहिरातीतून अधिक बुकिंग मिळवा",weeks:"जाहिरातीतून बुकिंग, गेले 6 आठवडे",toast:"शोधातून नवीन बुकिंग",calFree:"मोफत कॅलेंडर"}
+};
+const CATS = {
+  salon:{em:"💇",label:{en:"Salon",hi:"सैलून",mr:"सलून"},q:"book a salon near me",bg:"#fde8ef",
+    biz:[
+      {id:"s1",name:"Shree Sai Hair & Beauty",area:"Andheri West",km:"0.6 km",rating:"4.5",rev:"312",noSoft:true,dep:100,
+        svcs:[["Haircut (men)","30 min",250],["Haircut & blow-dry (women)","60 min",700],["Hair spa","45 min",900],["Beard trim","15 min",120]]},
+      {id:"s2",name:"Glow Studio Unisex Salon",area:"Lokhandwala",km:"1.4 km",rating:"4.3",rev:"188",noSoft:false,dep:150,
+        svcs:[["Haircut (men)","30 min",400],["Global colour","120 min",2800],["Facial","60 min",1500]]},
+      {id:"s3",name:"Mirror Mirror Family Salon",area:"Versova",km:"2.1 km",rating:"4.6",rev:"94",noSoft:true,dep:100,
+        svcs:[["Haircut (men)","30 min",300],["Kids haircut","20 min",200],["Threading","10 min",60]]}
+    ]},
+  clinic:{em:"🩺",label:{en:"Clinic",hi:"क्लिनिक",mr:"क्लिनिक"},q:"book a dentist near me",bg:"#e6f0fb",
+    biz:[
+      {id:"c1",name:"SmileCare Dental Clinic",area:"Andheri West",km:"0.9 km",rating:"4.7",rev:"421",noSoft:true,dep:100,
+        svcs:[["Dental check-up","20 min",500],["Teeth cleaning","40 min",1200],["Tooth filling","45 min",1800]]},
+      {id:"c2",name:"Nirmal Family Clinic",area:"Juhu",km:"2.3 km",rating:"4.4",rev:"156",noSoft:true,dep:100,
+        svcs:[["GP consultation","15 min",400],["Child check-up","20 min",500]]}
+    ]},
+  garage:{em:"🔧",label:{en:"Garage",hi:"गैराज",mr:"गॅरेज"},q:"car service near me",bg:"#eef0f3",
+    biz:[
+      {id:"g1",name:"Patil Motors Car Care",area:"Jogeshwari West",km:"1.8 km",rating:"4.4",rev:"263",noSoft:true,dep:199,
+        svcs:[["General car service","3 hrs",3499],["AC check & gas top-up","90 min",1499],["Wheel alignment","40 min",600]]},
+      {id:"g2",name:"Speedline Two-Wheeler Works",area:"Andheri East",km:"2.6 km",rating:"4.2",rev:"77",noSoft:true,dep:99,
+        svcs:[["Bike general service","2 hrs",899],["Brake pads","30 min",450]]}
+    ]},
+  restaurant:{em:"🍛",label:{en:"Restaurant",hi:"रेस्टोरेंट",mr:"रेस्टॉरंट"},q:"book a table near me",bg:"#fdf0e1",
+    biz:[
+      {id:"r1",name:"Konkan Coast Kitchen",area:"Andheri West",km:"0.8 km",rating:"4.5",rev:"1,204",noSoft:true,dep:200,
+        svcs:[["Table for 2","90 min",1200],["Table for 4","90 min",2400],["Family table for 6","2 hrs",3600]]},
+      {id:"r2",name:"Tandoor Tales",area:"Oshiwara",km:"1.9 km",rating:"4.1",rev:"530",noSoft:false,dep:200,
+        svcs:[["Table for 2","90 min",1400],["Table for 4","90 min",2800]]}
+    ]}
+};
+const KEYW = [["salon","salon"],["hair","salon"],["parlour","salon"],["parlor","salon"],["spa","salon"],["सैलून","salon"],["सलून","salon"],
+  ["clinic","clinic"],["dent","clinic"],["doctor","clinic"],["क्लिनिक","clinic"],["garage","garage"],["car","garage"],["bike","garage"],["mechanic","garage"],["गैराज","garage"],["गॅरेज","garage"],
+  ["restaurant","restaurant"],["table","restaurant"],["dinner","restaurant"],["lunch","restaurant"],["food","restaurant"],["रेस्टोरेंट","restaurant"],["रेस्टॉरंट","restaurant"]];
+
+let L="en", st={view:"home",cat:"salon",biz:null,svc:0,day:1,slot:null,pay:"gp",ref:null,booked:null,tab:"cust"};
+const $=s=>document.querySelector(s);
+const t=k=>T[L][k]||T.en[k]||k;
+const inr=n=>"₹"+n.toLocaleString("en-IN");
+const days=(()=>{const out=[],now=new Date();const dn=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];for(let i=0;i<6;i++){const d=new Date(now);d.setDate(now.getDate()+i);out.push({w:i===0?"Today":dn[d.getDay()],n:d.getDate(),full:d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})});}return out;})();
+const SLOTS=["10:00 AM","10:30 AM","11:30 AM","12:00 PM","2:00 PM","3:30 PM","4:00 PM","5:30 PM","6:00 PM","6:30 PM","7:30 PM","8:00 PM"];
+const busy=(d,i)=>((d*7+i*3)%5===0);
+
+const STEPS=[["search","Search like you already do",'Type "book a salon near me", or a clinic, garage or restaurant.'],
+ ["results","See who can take a booking",'A Book button appears even for places that had no booking software.'],
+ ["slot","Pick a service and a slot","Real free slots from the owner's free calendar."],
+ ["pay","Pay a small UPI deposit","Pay with Google Pay UPI and get cashback, or use any UPI app."],
+ ["done","Booking confirmed","Reminders and changes happen in chat, in the customer's language."],
+ ["owner","The owner's side","Free calendar, a chat agent that books for them, and proof of what ads brought in."]];
+
+function renderSteps(){
+  const cur={home:0,results:1,detail:2,pay:3,done:4,owner:5}[st.tab==="owner"?"owner":st.view];
+  $("#steps").innerHTML=STEPS.map((s,i)=>`<li class="${i===cur?'on':''}" data-step="${s[0]}"><div class="n">${i+1}</div><div><div class="tt">${s[1]}</div><div class="dd">${s[2]}</div></div></li>`).join("");
+  document.querySelectorAll("#steps li").forEach(li=>li.onclick=()=>jump(li.dataset.step));
+}
+function jump(s){
+  st.tab="cust";
+  if(s==="search"){st.view="home";}
+  if(s==="results"){st.view="results";}
+  if(s==="slot"){if(!st.biz)st.biz=CATS[st.cat].biz[0];st.view="detail";}
+  if(s==="pay"){if(!st.biz)st.biz=CATS[st.cat].biz[0];if(!st.slot)st.slot=SLOTS[5];st.view="pay";}
+  if(s==="done"){if(!st.biz)st.biz=CATS[st.cat].biz[0];if(!st.slot)st.slot=SLOTS[5];confirmBooking(true);return;}
+  if(s==="owner"){if(!st.booked){if(!st.biz)st.biz=CATS[st.cat].biz[0];if(!st.slot)st.slot=SLOTS[5];confirmBooking(true,true);}st.tab="owner";}
+  render();
+}
+function searchBar(val){
+  return `<div class="top"><form class="sbox" id="sform"><span>🔍</span><input id="q" value="${val||""}" placeholder="${t("ph")}" autocomplete="off"><button class="go" type="submit">${t("go")}</button></form>
+  <div class="chips">${Object.keys(CATS).map(k=>`<button class="chip ${k===st.cat&&st.view==='results'?'on':''}" data-cat="${k}">${CATS[k].em} ${CATS[k].label[L]}</button>`).join("")}</div></div>`;
+}
+function bindSearch(){
+  $("#sform").onsubmit=e=>{e.preventDefault();const v=$("#q").value.toLowerCase();let c=null;for(const [k,cat] of KEYW){if(v.includes(k)){c=cat;break;}}st.cat=c||"salon";st.q=$("#q").value||CATS[st.cat].q;st.view="results";render();};
+  document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{st.cat=b.dataset.cat;st.q=CATS[st.cat].q;st.view="results";render();});
+}
+function vHome(){
+  return searchBar("")+`<div class="home"><div class="hello">${t("hello")}</div><div class="sub">${t("sub")}</div>
+  ${Object.keys(CATS).map(k=>`<button class="tile" data-q="${k}"><div class="em" style="background:${CATS[k].bg}">${CATS[k].em}</div><div><div class="t1">"${CATS[k].q}"</div><div class="t2">${CATS[k].label[L]} · ${t("near")}</div></div></button>`).join("")}</div>`;
+}
+function vResults(){
+  const c=CATS[st.cat];
+  const pins=c.biz.map((b,i)=>`<div class="pin" style="left:${18+i*28}%;top:${20+((i*37)%50)}%"><span>${i+1}</span></div>`).join("");
+  return searchBar(st.q||c.q)+`<div class="map">${pins}<div class="me"></div></div>
+  <div class="rhead">${c.biz.length} ${L==="en"?t("results")+' "'+(st.q||c.q)+'"':'"'+(st.q||c.q)+'" '+t("results")} · ${t("near")}</div>
+  ${c.biz.map((b,i)=>`<div class="res"><div class="row"><div><div class="nm">${i+1}. ${b.name}</div>
+    <div class="meta"><span class="star">★ ${b.rating}</span> (${b.rev}) · ${b.area} · ${b.km}<br><span class="open">${t("open")}</span> · ${c.label[L]}</div></div>
+    <div class="thumb" style="background:${c.bg}">${c.em}</div></div>
+    ${b.noSoft?`<span class="badge b-free">📅 ${t("freeBadge")}</span> `:""}<span class="badge b-cash">💸 ${t("cashBadge")}</span>
+    ${b.noSoft&&i===0?`<div class="note">${t("noSoft")}</div>`:""}
+    <div class="acts"><button class="btn btn-p" data-book="${b.id}">${t("book")}</button><button class="btn btn-g" disabled title="Not part of this demo">📞 ${t("call")}</button></div></div>`).join("")}<div style="height:10px"></div>`;
+}
+function vDetail(){
+  const b=st.biz,c=CATS[st.cat];
+  return `<div class="bar"><button class="bk" data-back="results">←</button><div class="tt">${b.name}</div></div>
+  <div class="sec"><div class="meta" style="font-size:12.5px;color:var(--ink2)"><span class="star">★ ${b.rating}</span> · ${b.area}, Mumbai · ${b.km}${b.noSoft?` · <span style="color:var(--violet);font-weight:600">📅 ${t("calFree")}</span>`:""}</div></div>
+  <div class="sec"><h4>${t("chooseSvc")}</h4>${b.svcs.map((s,i)=>`<button class="svc ${i===st.svc?'on':''}" data-svc="${i}"><div><div class="s1">${s[0]}</div><div class="s2">${s[1]}</div></div><div class="pr">${inr(s[2])}</div></button>`).join("")}</div>
+  <div class="sec"><h4>${t("chooseTime")}</h4><div class="days">${days.map((d,i)=>`<button class="day ${i===st.day?'on':''}" data-day="${i}"><div class="d1">${d.w}</div><div class="d2">${d.n}</div></button>`).join("")}</div>
+  <div class="slots" style="margin-top:10px">${SLOTS.map((s,i)=>`<button class="slot ${s===st.slot?'on':''}" data-slot="${s}" ${busy(st.day,i)?"disabled":""}>${s}</button>`).join("")}</div></div>
+  <div style="height:12px"></div>
+  <div class="foot"><div class="sum"><span>${b.svcs[st.svc][0]}${st.slot?" · "+days[st.day].full+", "+st.slot:""}</span><b>${inr(b.svcs[st.svc][2])}</b></div>
+  <button class="btn btn-p btn-w" id="toPay" ${st.slot?"":"disabled"}>${t("cont")}</button></div>`;
+}
+function vPay(){
+  const b=st.biz,s=b.svcs[st.svc],cb=st.pay==="gp"?50:0,now=Math.max(b.dep,0);
+  return `<div class="bar"><button class="bk" data-back="detail">←</button><div class="tt">${t("payTitle")}</div></div>
+  <div class="paycard"><div style="font-weight:700;margin-bottom:6px">${b.name}</div>
+   <div class="kv"><span>${t("service")}</span><span>${s[0]}</span></div>
+   <div class="kv"><span>${t("when")}</span><span>${days[st.day].full}, ${st.slot}</span></div>
+   <div class="kv"><span>${t("fullPrice")}</span><span>${inr(s[2])}</span></div>
+   <div class="kv"><span>${t("deposit")}</span><span>${inr(now)}</span></div>
+   ${cb?`<div class="kv" style="color:var(--warm)"><span>${t("cashback")}</span><span>− ${inr(cb)}</span></div>`:""}
+   <div class="kv tot"><span>${t("youPay")}</span><span>${inr(now)}</span></div>
+   <div style="font-size:12px;color:var(--ink3);margin-top:6px;line-height:1.45">${t("depNote")}${cb?" "+(L==="en"?"Cashback arrives after the payment.":L==="hi"?"कैशबैक भुगतान के बाद आएगा।":"कॅशबॅक पैसे भरल्यानंतर येईल."):""}</div></div>
+  <div class="sec" style="padding-bottom:0"><h4>${t("payWith")}</h4></div>
+  <button class="opt ${st.pay==='gp'?'on':''}" data-pay="gp"><div class="radio"></div><div><div class="upi">${t("gpay")} <small>· ${t("gpaySub")}</small></div><div class="offer">💸 ${t("offer")}</div></div></button>
+  <button class="opt ${st.pay==='other'?'on':''}" data-pay="other"><div class="radio"></div><div><div class="upi">${t("other")}</div><div style="font-size:12px;color:var(--ink3);margin-top:3px">${t("otherSub")} · ${t("noOffer")}</div></div></button>
+  <div class="sim">${t("simnote")}</div>
+  <div class="foot"><button class="btn btn-p btn-w" id="payBtn">${t("pay")} ${inr(now)}</button></div>`;
+}
+function vDone(){
+  const b=st.booked;
+  const q={en:["Can I come 30 minutes later?","Yes, "+addMin(b.slot,30)+" is free too. Shall I move your booking?"],
+           hi:["क्या मैं 30 मिनट बाद आ सकता हूँ?","हाँ, "+addMin(b.slot,30)+" भी खाली है। क्या आपकी बुकिंग बदल दूँ?"],
+           mr:["मी 30 मिनिटे उशिरा येऊ शकतो का?","हो, "+addMin(b.slot,30)+" पण मोकळा आहे. तुमची बुकिंग बदलू का?"]}[L];
+  return `<div class="done"><div class="tick">✓</div><h2>${t("confirmed")}</h2><div class="ref">#${b.ref}</div></div>
+  <div class="paycard"><div style="font-weight:700">${b.name}</div><div style="font-size:13.5px;color:var(--ink2);margin-top:4px;line-height:1.5">${b.svc}<br>${b.dayFull}, ${b.slot}<br>${b.area}, Mumbai · ${t("deposit")}: ${inr(b.dep)}</div></div>
+  ${b.cb?`<div class="cb">💸 ${t("cbDone")}</div>`:""}
+  <div class="list"><div class="it"><span class="ico">💬</span><span>${t("rem1")}</span></div><div class="it"><span class="ico">📅</span><span>${t("rem2")}</span></div><div class="it"><span class="ico">🔁</span><span>${t("rem3")}</span></div></div>
+  <div class="sec" style="padding-bottom:0"><h4>${t("chatTitle")}</h4></div>
+  <div class="chat"><div class="msg a">${q[0]}</div><div class="msg u"><div class="who">${b.name}</div>${q[1]}</div></div>
+  <div style="padding:6px 14px 16px;display:grid;gap:8px"><button class="btn btn-p btn-w" id="toOwner">${t("seeOwner")} →</button><button class="btn btn-g btn-w" id="again">${t("again")}</button></div>`;
+}
+function addMin(s,m){const [hm,ap]=s.split(" ");let [h,mi]=hm.split(":").map(Number);if(ap==="PM"&&h!==12)h+=12;let tot=h*60+mi+m;let H=Math.floor(tot/60),M=tot%60;const AP=H>=12?"PM":"AM";H=H%12||12;return H+":"+String(M).padStart(2,"0")+" "+AP;}
+function vOwner(){
+  const b=st.booked||{name:CATS.salon.biz[0].name,cat:"salon"};
+  const cat=CATS[b.cat||"salon"];
+  const base=[["10:30 AM","Rohan K.",cat.biz[0].svcs[0][0],"s-search",t("srcS")],["12:00 PM","Walk-in",cat.biz[0].svcs[cat.biz[0].svcs.length-1][0],"s-walk",t("walk")],["3:30 PM","Sneha P.",cat.biz[0].svcs[1][0],"s-ad",t("srcA")],["7:30 PM","Imran S.",cat.biz[0].svcs[0][0],"s-search",t("srcS")]];
+  let rows=base.map(r=>({tm:r[0],who:r[1],svc:r[2],cls:r[3],src:r[4],isNew:false}));
+  if(st.booked){rows.push({tm:st.booked.slot,who:"You (demo)",svc:st.booked.svc,cls:"s-search",src:t("srcS"),isNew:true,dep:st.booked.dep});}
+  const toMin=s=>{const [hm,ap]=s.split(" ");let [h,m]=hm.split(":").map(Number);if(ap==="PM"&&h!==12)h+=12;return h*60+m;};
+  rows.sort((a,b)=>toMin(a.tm)-toMin(b.tm));
+  const ask={en:["Is there a slot tomorrow at 6 for a haircut?","Yes! Tomorrow 6:00 PM and 6:30 PM are free. Shall I book one? Pay ₹100 advance by UPI to confirm."],
+            hi:["कल शाम 6 बजे हेयरकट के लिए जगह है?","हाँ! कल शाम 6:00 और 6:30 खाली हैं। बुक कर दूँ? पक्का करने के लिए UPI से ₹100 एडवांस भरें।"],
+            mr:["उद्या संध्याकाळी 6 वाजता हेअरकटसाठी जागा आहे का?","हो! उद्या संध्याकाळी 6:00 आणि 6:30 मोकळे आहेत. बुक करू का? निश्चित करण्यासाठी UPI ने ₹100 आगाऊ भरा."]}[L];
+  const wk=[1,2,2,3,3,3];
+  return `<div class="ohead"><div class="o1">${t("oHello")} · ${t("calFree")}</div><div class="o2">${b.name}</div></div>
+  <div class="kpis"><div class="kpi"><div class="k1">${st.booked?47:46}</div><div class="k2">${t("thisMonth")}</div></div><div class="kpi"><div class="k1">${st.booked?31:30}</div><div class="k2">${t("fromSearch")}</div></div><div class="kpi"><div class="k1">14</div><div class="k2">${t("fromAds")}</div></div></div>
+  <div class="cal"><div class="ch">${t("today")} <span>${days[st.booked?st.booked.dayIdx:0].full}</span></div>
+   ${rows.map(r=>`<div class="bk ${r.isNew?'new':''}"><div class="tm">${r.tm}</div><div class="who2"><b>${r.who}</b>${r.isNew?`<span class="newtag">${t("newT")}</span>`:""}<br><span style="color:var(--ink3);font-size:12px">${r.svc}${r.dep?" · "+inr(r.dep)+" UPI":""}</span></div><span class="src ${r.cls}">${r.src}</span></div>`).join("")}</div>
+  <div class="proof"><b>📈 ${t("proof")}</b><br>${t("proof2")}</div>
+  <div class="cal"><div class="ch">${t("weeks")}</div><div class="bars">${wk.map(v=>`<div style="height:${v*20}px"></div>`).join("")}</div><div class="blab">${["W1","W2","W3","W4","W5","W6"].map(x=>`<span>${x}</span>`).join("")}</div>
+   <div style="padding:0 13px 12px"><button class="btn btn-p" style="width:100%" disabled title="Not part of this demo">${t("boost")}</button></div></div>
+  <div class="sec" style="padding-bottom:0"><h4>💬 ${t("agent")}</h4></div>
+  <div class="chat" style="margin-bottom:16px"><div class="msg u">${ask[0]}</div><div class="msg a"><div class="who">Chat agent</div>${ask[1]}</div></div>`;
+}
+function confirmBooking(skipAnim,silent){
+  const b=st.biz||CATS[st.cat].biz[0],s=b.svcs[st.svc]||b.svcs[0];
+  st.booked={name:b.name,area:b.area,svc:s[0],slot:st.slot||SLOTS[5],dayFull:days[st.day].full,dayIdx:st.day,dep:b.dep,cb:st.pay==="gp",cat:st.cat,
+    ref:"BK"+Math.floor(100000+Math.random()*899999)};
+  if(!silent){st.view="done";render();}
+}
+function toast(msg){const el=$("#toast");el.innerHTML=msg;el.classList.add("on");setTimeout(()=>el.classList.remove("on"),2800);}
+function render(){
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.v===st.tab));
+  const v=$("#view");
+  if(st.tab==="owner"){v.innerHTML=vOwner();}
+  else v.innerHTML={home:vHome,results:vResults,detail:vDetail,pay:vPay,done:vDone}[st.view]();
+  v.scrollTop=0;
+  renderSteps();
+  if(st.tab==="cust"&&(st.view==="home"||st.view==="results"))bindSearch();
+  v.querySelectorAll("[data-q]").forEach(x=>x.onclick=()=>{st.cat=x.dataset.q;st.q=CATS[st.cat].q;st.view="results";render();});
+  v.querySelectorAll("[data-book]").forEach(x=>x.onclick=()=>{st.biz=CATS[st.cat].biz.find(b=>b.id===x.dataset.book);st.svc=0;st.slot=null;st.view="detail";render();});
+  v.querySelectorAll("[data-back]").forEach(x=>x.onclick=()=>{st.view=x.dataset.back;render();});
+  v.querySelectorAll("[data-svc]").forEach(x=>x.onclick=()=>{st.svc=+x.dataset.svc;keep(()=>render());});
+  v.querySelectorAll("[data-day]").forEach(x=>x.onclick=()=>{st.day=+x.dataset.day;st.slot=null;keep(()=>render());});
+  v.querySelectorAll("[data-slot]").forEach(x=>x.onclick=()=>{st.slot=x.dataset.slot;keep(()=>render());});
+  v.querySelectorAll("[data-pay]").forEach(x=>x.onclick=()=>{st.pay=x.dataset.pay;keep(()=>render());});
+  const tp=$("#toPay");if(tp)tp.onclick=()=>{st.view="pay";render();};
+  const pb=$("#payBtn");if(pb)pb.onclick=()=>{$("#overlay").classList.add("on");setTimeout(()=>{$("#overlay").classList.remove("on");confirmBooking();},1600);};
+  const to=$("#toOwner");if(to)to.onclick=()=>{st.tab="owner";render();setTimeout(()=>toast(`🔔 <b>${t("toast")}</b><br>${st.booked.svc} · ${st.booked.slot} · ${inr(st.booked.dep)} UPI`),350);};
+  const ag=$("#again");if(ag)ag.onclick=()=>{st={...st,view:"home",biz:null,svc:0,slot:null,pay:"gp"};render();};
+}
+function keep(fn){const v=$("#view"),y=v.scrollTop;fn();v.scrollTop=y;}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{st.tab=b.dataset.v;render();});
+document.querySelectorAll("#langbar button").forEach(b=>b.onclick=()=>{L=b.dataset.l;document.querySelectorAll("#langbar button").forEach(x=>x.classList.toggle("on",x===b));keep(()=>render());});
+render();
+// type the first query to show the idea
+(function demoType(){const q="book a salon near me";const inp=$("#q");if(!inp)return;let i=0;const iv=setInterval(()=>{if(!$("#q")||st.view!=="home"){clearInterval(iv);return;}$("#q").value=q.slice(0,++i);if(i>=q.length)clearInterval(iv);},70);})();
+</script>
+</body>
+</html>
