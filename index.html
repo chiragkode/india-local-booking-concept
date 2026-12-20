@@ -239,7 +239,7 @@ const T = {
     noSoft:"This place had no booking software. The free calendar now lets it take bookings straight from search.",
     results:"results for",chooseSvc:"Choose a service",chooseTime:"Pick a slot",cont:"Continue",
     payTitle:"Pay a small deposit",depNote:"The deposit is adjusted in your final bill. Free cancellation up to 2 hours before.",
-    service:"Service",when:"When",fullPrice:"Full price at the venue",deposit:"Deposit now",cashback:"Cashback",youPay:"You pay now",
+    service:"Service",when:"When",fullPrice:"Full price at the venue",deposit:"Deposit now",cashback:"Cashback back to you",youPay:"You pay now",
     payWith:"Pay with",gpay:"Google Pay",gpaySub:"UPI",other:"Any other UPI app",otherSub:"PhonePe, Paytm, BHIM and others",
     offer:"₹50 cashback on this booking",noOffer:"No cashback offer",pay:"Pay",
     processing:"Processing payment…",simnote:"Simulated screen. No money moves in this prototype.",
@@ -256,7 +256,7 @@ const T = {
     noSoft:"इस जगह के पास कोई बुकिंग सॉफ़्टवेयर नहीं था। अब मुफ़्त कैलेंडर से सीधे सर्च से बुकिंग होती है।",
     results:"के नतीजे",chooseSvc:"सेवा चुनें",chooseTime:"समय चुनें",cont:"आगे बढ़ें",
     payTitle:"थोड़ा एडवांस भरें",depNote:"यह राशि आपके आख़िरी बिल में जुड़ जाएगी। 2 घंटे पहले तक मुफ़्त रद्द करें।",
-    service:"सेवा",when:"कब",fullPrice:"दुकान पर पूरी कीमत",deposit:"अभी एडवांस",cashback:"कैशबैक",youPay:"अभी आप भरेंगे",
+    service:"सेवा",when:"कब",fullPrice:"दुकान पर पूरी कीमत",deposit:"अभी एडवांस",cashback:"आपको वापस कैशबैक",youPay:"अभी आप भरेंगे",
     payWith:"किससे भुगतान करें",gpay:"Google Pay",gpaySub:"UPI",other:"कोई और UPI ऐप",otherSub:"PhonePe, Paytm, BHIM आदि",
     offer:"इस बुकिंग पर ₹50 कैशबैक",noOffer:"कोई कैशबैक ऑफ़र नहीं",pay:"भुगतान करें",
     processing:"भुगतान हो रहा है…",simnote:"यह नकली स्क्रीन है। इस प्रोटोटाइप में कोई पैसा नहीं कटता।",
@@ -273,7 +273,7 @@ const T = {
     noSoft:"या ठिकाणी कोणतेही बुकिंग सॉफ्टवेअर नव्हते. आता मोफत कॅलेंडरमुळे थेट शोधातूनच बुकिंग होते.",
     results:"चे निकाल",chooseSvc:"सेवा निवडा",chooseTime:"वेळ निवडा",cont:"पुढे चला",
     payTitle:"थोडी आगाऊ रक्कम भरा",depNote:"ही रक्कम तुमच्या अंतिम बिलात वजा होईल. 2 तास आधीपर्यंत मोफत रद्द करा.",
-    service:"सेवा",when:"कधी",fullPrice:"दुकानात पूर्ण किंमत",deposit:"आता आगाऊ",cashback:"कॅशबॅक",youPay:"आता तुम्ही भराल",
+    service:"सेवा",when:"कधी",fullPrice:"दुकानात पूर्ण किंमत",deposit:"आता आगाऊ",cashback:"तुम्हाला परत कॅशबॅक",youPay:"आता तुम्ही भराल",
     payWith:"कशाने पैसे भरायचे",gpay:"Google Pay",gpaySub:"UPI",other:"इतर कोणतेही UPI ॲप",otherSub:"PhonePe, Paytm, BHIM वगैरे",
     offer:"या बुकिंगवर ₹50 कॅशबॅक",noOffer:"कॅशबॅक ऑफर नाही",pay:"पैसे भरा",
     processing:"पैसे भरले जात आहेत…",simnote:"ही नमुना स्क्रीन आहे. या प्रोटोटाइपमध्ये कोणतेही पैसे कापले जात नाहीत.",
@@ -394,8 +394,8 @@ function vPay(){
    <div class="kv"><span>${t("when")}</span><span>${days[st.day].full}, ${st.slot}</span></div>
    <div class="kv"><span>${t("fullPrice")}</span><span>${inr(s[2])}</span></div>
    <div class="kv"><span>${t("deposit")}</span><span>${inr(now)}</span></div>
-   ${cb?`<div class="kv" style="color:var(--warm)"><span>${t("cashback")}</span><span>− ${inr(cb)}</span></div>`:""}
    <div class="kv tot"><span>${t("youPay")}</span><span>${inr(now)}</span></div>
+   ${cb?`<div class="kv" style="color:var(--warm)"><span>${t("cashback")}</span><span>+ ${inr(cb)}</span></div>`:""}
    <div style="font-size:12px;color:var(--ink3);margin-top:6px;line-height:1.45">${t("depNote")}${cb?" "+(L==="en"?"Cashback arrives after the payment.":L==="hi"?"कैशबैक भुगतान के बाद आएगा।":"कॅशबॅक पैसे भरल्यानंतर येईल."):""}</div></div>
   <div class="sec" style="padding-bottom:0"><h4>${t("payWith")}</h4></div>
   <button class="opt ${st.pay==='gp'?'on':''}" data-pay="gp"><div class="radio"></div><div><div class="upi">${t("gpay")} <small>· ${t("gpaySub")}</small></div><div class="offer">💸 ${t("offer")}</div></div></button>
@@ -430,7 +430,7 @@ function vOwner(){
             mr:["उद्या संध्याकाळी 6 वाजता हेअरकटसाठी जागा आहे का?","हो! उद्या संध्याकाळी 6:00 आणि 6:30 मोकळे आहेत. बुक करू का? निश्चित करण्यासाठी UPI ने ₹100 आगाऊ भरा."]}[L];
   const wk=[1,2,2,3,3,3];
   return `<div class="ohead"><div class="o1">${t("oHello")} · ${t("calFree")}</div><div class="o2">${b.name}</div></div>
-  <div class="kpis"><div class="kpi"><div class="k1">${st.booked?47:46}</div><div class="k2">${t("thisMonth")}</div></div><div class="kpi"><div class="k1">${st.booked?31:30}</div><div class="k2">${t("fromSearch")}</div></div><div class="kpi"><div class="k1">14</div><div class="k2">${t("fromAds")}</div></div></div>
+  <div class="kpis"><div class="kpi"><div class="k1">${st.booked?45:44}</div><div class="k2">${t("thisMonth")}</div></div><div class="kpi"><div class="k1">${st.booked?31:30}</div><div class="k2">${t("fromSearch")}</div></div><div class="kpi"><div class="k1">14</div><div class="k2">${t("fromAds")}</div></div></div>
   <div class="cal"><div class="ch">${t("today")} <span>${days[st.booked?st.booked.dayIdx:0].full}</span></div>
    ${rows.map(r=>`<div class="bk ${r.isNew?'new':''}"><div class="tm">${r.tm}</div><div class="who2"><b>${r.who}</b>${r.isNew?`<span class="newtag">${t("newT")}</span>`:""}<br><span style="color:var(--ink3);font-size:12px">${r.svc}${r.dep?" · "+inr(r.dep)+" UPI":""}</span></div><span class="src ${r.cls}">${r.src}</span></div>`).join("")}</div>
   <div class="proof"><b>📈 ${t("proof")}</b><br>${t("proof2")}</div>
